@@ -83,23 +83,25 @@
       z-index: 10;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding: 12px 14px;
-      border-radius: 16px;
-      background: rgba(10, 18, 36, 0.55);
-      border: 1px solid rgba(255, 224, 130, 0.25);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(14px);
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(16, 28, 54, 0.72), rgba(8, 14, 28, 0.82));
+      border: 1px solid rgba(255, 215, 110, 0.35);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(18px);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       pointer-events: none;
     }
 
     .countdown-label {
-      font-size: 0.68rem;
+      font-size: 0.7rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.16em;
-      color: #ffd875;
+      letter-spacing: 0.18em;
+      color: #ffe082;
       text-align: center;
+      text-shadow: 0 0 12px rgba(255, 215, 110, 0.4);
     }
 
     .countdown-grid {
@@ -109,29 +111,35 @@
     }
 
     .time-box {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 10px;
-      padding: 7px 10px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+      border: 1px solid rgba(255, 224, 130, 0.18);
+      border-radius: 12px;
+      padding: 9px 11px;
       text-align: center;
-      min-width: 54px;
+      min-width: 58px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .time-val {
       display: block;
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #ffffff;
+      font-size: 1.4rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(180deg, #ffffff 30%, #ffe08a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
       line-height: 1.1;
     }
 
     .time-unit {
       display: block;
-      margin-top: 2px;
-      font-size: 0.62rem;
+      margin-top: 3px;
+      font-size: 0.6rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: rgba(220, 235, 255, 0.7);
+      letter-spacing: 0.12em;
+      color: rgba(220, 235, 255, 0.72);
     }
 
     @media (max-width: 900px) {
@@ -220,13 +228,6 @@
   <aside class="countdown" id="countdown"></aside>
 
   <div id="canvas-container"></div>
-  <div id="yt-container" style="position:fixed;bottom:64px;right:18px;z-index:10;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.5);display:none;"></div>
-
-  <div class="controls">
-    <button class="btn" id="toggleRotation">Pausar giro</button>
-    <button class="btn" id="toggleSnow">Nieve: ON</button>
-    <button class="btn" id="cyclePalette">Luces: Clásicas</button>
-  </div>
 
   <script type="importmap">
     {
@@ -609,8 +610,6 @@
     let isTabVisible = !document.hidden;
     const clock = new THREE.Clock();
 
-    document.getElementById("toggleRotation").textContent = isRotating ? "Pausar giro" : "Reanudar giro";
-
     function animate() {
       requestAnimationFrame(animate);
       if (!isTabVisible) return;
@@ -637,23 +636,6 @@
       controls.update();
       composer.render();
     }
-
-    document.getElementById("toggleRotation").addEventListener("click", (e) => {
-      isRotating = !isRotating;
-      e.target.textContent = isRotating ? "Pausar giro" : "Reanudar giro";
-    });
-
-    document.getElementById("toggleSnow").addEventListener("click", (e) => {
-      showSnow = !showSnow;
-      snowPoints.visible = showSnow;
-      e.target.textContent = showSnow ? "Nieve: ON" : "Nieve: OFF";
-    });
-
-    document.getElementById("cyclePalette").addEventListener("click", (e) => {
-      paletteIndex = (paletteIndex + 1) % palettes.length;
-      applyBulbPalette();
-      e.target.textContent = `Luces: ${palettes[paletteIndex].name}`;
-    });
 
     document.addEventListener("visibilitychange", () => {
       isTabVisible = !document.hidden;
