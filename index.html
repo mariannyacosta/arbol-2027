@@ -300,6 +300,14 @@
   <div id="canvas-container"></div>
   <audio id="bgm" src="Faltan%20Cinco%20Pa%20Las%20Doce%20-%20Nestor%20Zavarce%20(Full%20Audio%20De%20Fin%20De%20A%C3%B1o).mp3" loop preload="auto"></audio>
 
+  <div id="wishModal" style="display:none;position:fixed;inset:0;z-index:20;background:rgba(3,6,15,0.65);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;">
+    <div style="max-width:380px;width:100%;padding:24px;border-radius:20px;background:linear-gradient(145deg,rgba(16,28,54,0.92),rgba(8,14,28,0.96));border:1px solid rgba(255,215,110,0.45);box-shadow:0 20px 50px rgba(0,0,0,0.6);text-align:center;font-family:system-ui,sans-serif;">
+      <div id="wishTitle" style="font-family:Georgia,serif;font-size:1.25rem;font-weight:700;color:#ffe082;margin-bottom:10px;"></div>
+      <p id="wishBody" style="font-size:0.92rem;line-height:1.55;color:#eef4ff;margin-bottom:18px;"></p>
+      <button id="closeWish" style="background:rgba(255,224,130,0.16);border:1px solid rgba(255,224,130,0.45);color:#ffe8a3;padding:7px 20px;border-radius:999px;cursor:pointer;font-size:0.82rem;">Cerrar</button>
+    </div>
+  </div>
+
   <div id="playerBar" style="position:fixed;bottom:16px;right:16px;z-index:10;display:flex;flex-direction:column;gap:6px;padding:10px 14px;border-radius:18px;background:linear-gradient(145deg,rgba(16,28,54,0.78),rgba(8,14,28,0.88));border:1px solid rgba(255,215,110,0.35);box-shadow:0 12px 32px rgba(0,0,0,0.5);backdrop-filter:blur(16px);font-family:system-ui,sans-serif;min-width:250px;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
       <div style="display:flex;align-items:center;gap:6px;">
@@ -503,8 +511,9 @@
     );
     treeGroup.add(branchLines);
 
-    // Regalos 3D en la base
-    function createGift(w, h, d, boxColor, ribbonColor, x, z, rotY) {
+    // Regalos 3D en la base con tarjetas de deseo
+    const giftMeshes = [];
+    function createGift(w, h, d, boxColor, ribbonColor, x, z, rotY, title, body) {
       const gift = new THREE.Group();
       const box = new THREE.Mesh(
         new THREE.BoxGeometry(w, h, d),
@@ -512,7 +521,9 @@
       );
       box.castShadow = true;
       box.receiveShadow = true;
+      box.userData = { title, body };
       gift.add(box);
+      giftMeshes.push(box);
 
       const ribbonMat = new THREE.MeshStandardMaterial({ color: ribbonColor, roughness: 0.25, metalness: 0.65 });
       const r1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, h + 0.02, d * 0.18), ribbonMat);
@@ -524,10 +535,22 @@
       treeGroup.add(gift);
     }
 
-    createGift(0.62, 0.48, 0.62, 0xc1121f, 0xffd166, 1.15, 0.75, 0.4);
-    createGift(0.5, 0.38, 0.5, 0x1d3557, 0xe0e6ed, -1.05, 0.85, -0.35);
-    createGift(0.45, 0.55, 0.45, 0x2a9d8f, 0xffd166, -0.55, -1.15, 0.7);
-    createGift(0.58, 0.35, 0.44, 0x7209b7, 0xf8f9fa, 0.85, -1.05, -0.6);
+    createGift(0.62, 0.48, 0.62, 0xc1121f, 0xffd166, 1.15, 0.75, 0.4,
+      "Para mi Profe 📚",
+      "Gracias por su paciencia, enseñanzas y dedicación. ¡Que este 2027 venga lleno de salud, paz y grandes éxitos!"
+    );
+    createGift(0.5, 0.38, 0.5, 0x1d3557, 0xe0e6ed, -1.05, 0.85, -0.35,
+      "Deseo de Año Nuevo ✨",
+      "Que cada día del 2027 esté lleno de luz, esperanza y nuevos sueños cumplidos."
+    );
+    createGift(0.45, 0.55, 0.45, 0x2a9d8f, 0xffd166, -0.55, -1.15, 0.7,
+      "Para mi Compañero de Clases 🎓",
+      "Por más metas cumplidas, buenos proyectos y grandes momentos juntos en este 2027. ¡Feliz Año Nuevo!"
+    );
+    createGift(0.58, 0.35, 0.44, 0x7209b7, 0xf8f9fa, 0.85, -1.05, -0.6,
+      "Para mi Madre ❤️",
+      "Gracias por tu amor infinito y tu fuerza. Que este 2027 te regale mucha salud, paz y todas las alegrías del mundo."
+    );
 
     // InstancedMesh para esferas navideÃ±as (1 solo draw call)
     const ornamentCount = 52;
@@ -991,6 +1014,33 @@
     volBar.addEventListener("input", (e) => {
       e.stopPropagation();
       bgm.volume = parseFloat(volBar.value);
+    });
+
+    // Detectar clic/toque en los regalos para mostrar tarjeta de deseo
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const wishModal = document.getElementById("wishModal");
+    const wishTitle = document.getElementById("wishTitle");
+    const wishBody = document.getElementById("wishBody");
+
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(giftMeshes, false);
+      if (hits.length > 0) {
+        const { title, body } = hits[0].object.userData;
+        wishTitle.textContent = title;
+        wishBody.textContent = body;
+        wishModal.style.display = "flex";
+      }
+    });
+
+    document.getElementById("closeWish").addEventListener("click", () => {
+      wishModal.style.display = "none";
+    });
+    wishModal.addEventListener("click", (e) => {
+      if (e.target === wishModal) wishModal.style.display = "none";
     });
   </script>
 </body>
