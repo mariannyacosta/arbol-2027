@@ -147,6 +147,15 @@
       color: rgba(220, 235, 255, 0.72);
     }
 
+    .sec-blink {
+      animation: pulseSec 1s ease-in-out infinite;
+    }
+
+    @keyframes pulseSec {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.94); }
+    }
+
     @media (max-width: 900px) {
       .countdown {
         left: 50%;
@@ -755,10 +764,10 @@
       countdownEl.innerHTML = `
         <div class="countdown-label">Año Nuevo 2027</div>
         <div class="countdown-grid">
-          <div class="time-box"><span class="time-val">${days}</span><span class="time-unit">DÃ­as</span></div>
+          <div class="time-box"><span class="time-val">${days}</span><span class="time-unit">Días</span></div>
           <div class="time-box"><span class="time-val">${pad(hours)}</span><span class="time-unit">Horas</span></div>
           <div class="time-box"><span class="time-val">${pad(mins)}</span><span class="time-unit">Min</span></div>
-          <div class="time-box"><span class="time-val">${pad(secs)}</span><span class="time-unit">Seg</span></div>
+          <div class="time-box"><span class="time-val sec-blink">${pad(secs)}</span><span class="time-unit">Seg</span></div>
         </div>
       `;
     }
