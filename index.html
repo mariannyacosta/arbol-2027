@@ -110,9 +110,69 @@
     }
 
     .countdown-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .time-sep {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: rgba(255, 215, 110, 0.55);
+      margin-bottom: 10px;
+    }
+
+    .year-progress-wrap {
+      margin-top: 2px;
+    }
+
+    .year-progress-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .year-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ffd875, #fff3b0);
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .year-progress-text {
+      margin-top: 4px;
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      color: rgba(220, 235, 255, 0.65);
+      text-align: right;
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+      width: 12px;
+    }
+
+    .eq-bars span {
+      display: block;
+      width: 3px;
+      height: 4px;
+      background: #ffd875;
+      border-radius: 2px;
+      transition: height 0.2s ease;
+    }
+
+    .eq-bars.playing span:nth-child(1) { animation: eq 0.6s ease-in-out infinite alternate; }
+    .eq-bars.playing span:nth-child(2) { animation: eq 0.45s ease-in-out 0.15s infinite alternate; }
+    .eq-bars.playing span:nth-child(3) { animation: eq 0.7s ease-in-out 0.3s infinite alternate; }
+
+    @keyframes eq {
+      0% { height: 3px; }
+      100% { height: 12px; }
     }
 
     .time-box {
@@ -244,11 +304,20 @@
   <div id="canvas-container"></div>
   <audio id="bgm" src="Faltan%20Cinco%20Pa%20Las%20Doce%20-%20Nestor%20Zavarce%20(Full%20Audio%20De%20Fin%20De%20A%C3%B1o).mp3" loop preload="auto"></audio>
 
-  <div id="playerBar" style="position:fixed;bottom:16px;right:16px;z-index:10;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(12,22,42,0.72);border:1px solid rgba(255,224,130,0.3);backdrop-filter:blur(12px);font-family:system-ui,sans-serif;">
-    <button id="musicBtn" class="btn" style="padding:5px 11px;">▶️</button>
-    <input id="seekBar" type="range" min="0" max="100" value="0" title="Adelantar / Retroceder" style="width:95px;accent-color:#ffd875;cursor:pointer;" />
-    <span style="font-size:0.8rem;">🔊</span>
-    <input id="volBar" type="range" min="0" max="1" step="0.05" value="0.8" title="Volumen" style="width:65px;accent-color:#ffd875;cursor:pointer;" />
+  <div id="playerBar" style="position:fixed;bottom:16px;right:16px;z-index:10;display:flex;flex-direction:column;gap:6px;padding:10px 14px;border-radius:18px;background:linear-gradient(145deg,rgba(16,28,54,0.78),rgba(8,14,28,0.88));border:1px solid rgba(255,215,110,0.35);box-shadow:0 12px 32px rgba(0,0,0,0.5);backdrop-filter:blur(16px);font-family:system-ui,sans-serif;min-width:250px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div class="eq-bars" id="eqBars"><span></span><span></span><span></span></div>
+        <span style="font-size:0.72rem;font-weight:600;color:#ffe082;letter-spacing:0.04em;">Faltan cinco pa' las doce</span>
+      </div>
+      <span id="timeText" style="font-size:0.65rem;color:rgba(220,235,255,0.75);font-variant-numeric:tabular-nums;">0:00 / 0:00</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button id="musicBtn" style="background:rgba(255,224,130,0.14);border:1px solid rgba(255,224,130,0.35);color:#ffe8a3;border-radius:999px;padding:4px 10px;font-size:0.75rem;cursor:pointer;">▶</button>
+      <input id="seekBar" type="range" min="0" max="100" value="0" title="Adelantar / Retroceder" style="flex:1;accent-color:#ffd875;cursor:pointer;" />
+      <span style="font-size:0.75rem;">🔊</span>
+      <input id="volBar" type="range" min="0" max="1" step="0.05" value="0.8" title="Volumen" style="width:52px;accent-color:#ffd875;cursor:pointer;" />
+    </div>
   </div>
 
   <script type="importmap">
@@ -760,13 +829,23 @@
       const secs = Math.floor((diff / 1000) % 60);
       const pad = (n) => String(n).padStart(2, "0");
 
+      const yearStart = new Date("2026-01-01T00:00:00").getTime();
+      const yearPct = Math.min(100, Math.max(0, ((Date.now() - yearStart) / (targetDate - yearStart)) * 100)).toFixed(1);
+
       countdownEl.innerHTML = `
         <div class="countdown-label">Año Nuevo 2027</div>
         <div class="countdown-grid">
           <div class="time-box"><span class="time-val">${days}</span><span class="time-unit">Días</span></div>
+          <span class="time-sep">:</span>
           <div class="time-box"><span class="time-val">${pad(hours)}</span><span class="time-unit">Horas</span></div>
+          <span class="time-sep">:</span>
           <div class="time-box"><span class="time-val">${pad(mins)}</span><span class="time-unit">Min</span></div>
+          <span class="time-sep">:</span>
           <div class="time-box"><span class="time-val sec-blink">${pad(secs)}</span><span class="time-unit">Seg</span></div>
+        </div>
+        <div class="year-progress-wrap">
+          <div class="year-progress-bar"><div class="year-progress-fill" style="width:${yearPct}%"></div></div>
+          <div class="year-progress-text">${yearPct}% de 2026</div>
         </div>
       `;
     }
@@ -794,19 +873,29 @@
 
     animate();
 
-    // Reproducción de música con barra de progreso y volumen
+    // Reproducción de música con barra de progreso, tiempo, ecualizador y volumen
     const bgm = document.getElementById("bgm");
     const musicBtn = document.getElementById("musicBtn");
     const seekBar = document.getElementById("seekBar");
     const volBar = document.getElementById("volBar");
+    const eqBars = document.getElementById("eqBars");
+    const timeText = document.getElementById("timeText");
     let musicStarted = false;
     bgm.volume = 0.8;
+
+    function fmtTime(s) {
+      if (!s || isNaN(s)) return "0:00";
+      const m = Math.floor(s / 60);
+      const sec = Math.floor(s % 60);
+      return `${m}:${String(sec).padStart(2, "0")}`;
+    }
 
     function startMusic() {
       if (musicStarted) return;
       bgm.play().then(() => {
         musicStarted = true;
-        musicBtn.textContent = "⏸️";
+        musicBtn.textContent = "⏸";
+        eqBars.classList.add("playing");
       }).catch(() => {});
     }
 
@@ -817,16 +906,19 @@
       if (bgm.paused) {
         bgm.play();
         musicStarted = true;
-        musicBtn.textContent = "⏸️";
+        musicBtn.textContent = "⏸";
+        eqBars.classList.add("playing");
       } else {
         bgm.pause();
-        musicBtn.textContent = "▶️";
+        musicBtn.textContent = "▶";
+        eqBars.classList.remove("playing");
       }
     });
 
     bgm.addEventListener("timeupdate", () => {
       if (bgm.duration) {
         seekBar.value = (bgm.currentTime / bgm.duration) * 100;
+        timeText.textContent = `${fmtTime(bgm.currentTime)} / ${fmtTime(bgm.duration)}`;
       }
     });
 
