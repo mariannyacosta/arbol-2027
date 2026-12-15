@@ -228,6 +228,8 @@
   <aside class="countdown" id="countdown"></aside>
 
   <div id="canvas-container"></div>
+  <audio id="bgm" src="Faltan%20Cinco%20Pa%20Las%20Doce%20-%20Nestor%20Zavarce%20(Full%20Audio%20De%20Fin%20De%20A%C3%B1o).mp3" loop preload="auto"></audio>
+  <button id="musicBtn" class="btn" style="position:fixed;bottom:18px;right:18px;z-index:10;">🔊 Música</button>
 
   <script type="importmap">
     {
@@ -772,6 +774,33 @@
     }, 3000);
 
     animate();
+
+    // Reproducción de música (inicia al primer toque o con el botón)
+    const bgm = document.getElementById("bgm");
+    const musicBtn = document.getElementById("musicBtn");
+    let musicStarted = false;
+
+    function startMusic() {
+      if (musicStarted) return;
+      bgm.play().then(() => {
+        musicStarted = true;
+        musicBtn.textContent = "🔊 Pausar";
+      }).catch(() => {});
+    }
+
+    window.addEventListener("pointerdown", startMusic, { once: true });
+
+    musicBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (bgm.paused) {
+        bgm.play();
+        musicStarted = true;
+        musicBtn.textContent = "🔊 Pausar";
+      } else {
+        bgm.pause();
+        musicBtn.textContent = "🔇 Música";
+      }
+    });
   </script>
 </body>
 </html>
