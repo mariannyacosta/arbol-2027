@@ -41,7 +41,12 @@
       background-clip: text;
       color: transparent;
       filter: drop-shadow(0 4px 18px rgba(255, 208, 96, 0.38));
-      animation: shimmer 5s linear infinite;
+      animation: shimmer 5s linear infinite, floatTitle 3.6s ease-in-out infinite;
+    }
+
+    @keyframes floatTitle {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.02); }
     }
 
     .career-badge {
@@ -229,7 +234,13 @@
 
   <div id="canvas-container"></div>
   <audio id="bgm" src="Faltan%20Cinco%20Pa%20Las%20Doce%20-%20Nestor%20Zavarce%20(Full%20Audio%20De%20Fin%20De%20A%C3%B1o).mp3" loop preload="auto"></audio>
-  <button id="musicBtn" class="btn" style="position:fixed;bottom:18px;right:18px;z-index:10;">🔊 Música</button>
+
+  <div id="playerBar" style="position:fixed;bottom:16px;right:16px;z-index:10;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(12,22,42,0.72);border:1px solid rgba(255,224,130,0.3);backdrop-filter:blur(12px);font-family:system-ui,sans-serif;">
+    <button id="musicBtn" class="btn" style="padding:5px 11px;">▶️</button>
+    <input id="seekBar" type="range" min="0" max="100" value="0" title="Adelantar / Retroceder" style="width:95px;accent-color:#ffd875;cursor:pointer;" />
+    <span style="font-size:0.8rem;">🔊</span>
+    <input id="volBar" type="range" min="0" max="1" step="0.05" value="0.8" title="Volumen" style="width:65px;accent-color:#ffd875;cursor:pointer;" />
+  </div>
 
   <script type="importmap">
     {
@@ -775,16 +786,19 @@
 
     animate();
 
-    // Reproducción de música (inicia al primer toque o con el botón)
+    // Reproducción de música con barra de progreso y volumen
     const bgm = document.getElementById("bgm");
     const musicBtn = document.getElementById("musicBtn");
+    const seekBar = document.getElementById("seekBar");
+    const volBar = document.getElementById("volBar");
     let musicStarted = false;
+    bgm.volume = 0.8;
 
     function startMusic() {
       if (musicStarted) return;
       bgm.play().then(() => {
         musicStarted = true;
-        musicBtn.textContent = "🔊 Pausar";
+        musicBtn.textContent = "⏸️";
       }).catch(() => {});
     }
 
@@ -795,11 +809,29 @@
       if (bgm.paused) {
         bgm.play();
         musicStarted = true;
-        musicBtn.textContent = "🔊 Pausar";
+        musicBtn.textContent = "⏸️";
       } else {
         bgm.pause();
-        musicBtn.textContent = "🔇 Música";
+        musicBtn.textContent = "▶️";
       }
+    });
+
+    bgm.addEventListener("timeupdate", () => {
+      if (bgm.duration) {
+        seekBar.value = (bgm.currentTime / bgm.duration) * 100;
+      }
+    });
+
+    seekBar.addEventListener("input", (e) => {
+      e.stopPropagation();
+      if (bgm.duration) {
+        bgm.currentTime = (seekBar.value / 100) * bgm.duration;
+      }
+    });
+
+    volBar.addEventListener("input", (e) => {
+      e.stopPropagation();
+      bgm.volume = parseFloat(volBar.value);
     });
   </script>
 </body>
