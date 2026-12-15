@@ -470,6 +470,39 @@
     const treeParticles = new THREE.Points(pGeo, pMat);
     treeGroup.add(treeParticles);
 
+    // Ramas de luz sutiles (LineSegments) desde el tronco hacia las partículas
+    const branchLineCount = 180;
+    const bLineGeo = new THREE.BufferGeometry();
+    const bLinePos = new Float32Array(branchLineCount * 6);
+    const bLineCol = new Float32Array(branchLineCount * 6);
+    const bColA = new THREE.Color(0x5c3720);
+    const bColB = new THREE.Color(0x2ec476);
+
+    for (let i = 0; i < branchLineCount; i++) {
+      const t = i / branchLineCount;
+      const y = 1.0 + t * 4.75;
+      const maxR = 2.25 * (1 - t * 0.88);
+      const a = i * 2.39996;
+      const r = maxR * (0.75 + Math.random() * 0.25);
+
+      bLinePos[i * 6] = 0;
+      bLinePos[i * 6 + 1] = y + 0.15;
+      bLinePos[i * 6 + 2] = 0;
+      bLinePos[i * 6 + 3] = Math.cos(a) * r;
+      bLinePos[i * 6 + 4] = y - 0.15;
+      bLinePos[i * 6 + 5] = Math.sin(a) * r;
+
+      bLineCol[i * 6] = bColA.r; bLineCol[i * 6 + 1] = bColA.g; bLineCol[i * 6 + 2] = bColA.b;
+      bLineCol[i * 6 + 3] = bColB.r; bLineCol[i * 6 + 4] = bColB.g; bLineCol[i * 6 + 5] = bColB.b;
+    }
+    bLineGeo.setAttribute("position", new THREE.BufferAttribute(bLinePos, 3));
+    bLineGeo.setAttribute("color", new THREE.BufferAttribute(bLineCol, 3));
+    const branchLines = new THREE.LineSegments(
+      bLineGeo,
+      new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.45 })
+    );
+    treeGroup.add(branchLines);
+
     // Regalos 3D en la base
     function createGift(w, h, d, boxColor, ribbonColor, x, z, rotY) {
       const gift = new THREE.Group();
