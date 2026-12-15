@@ -419,12 +419,12 @@
     skirt.receiveShadow = true;
     treeGroup.add(skirt);
 
-    // Tronco
+    // Tronco estilizado
     const trunk = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.28, 0.42, 1.4, 20),
-      new THREE.MeshStandardMaterial({ color: 0x4a2c18, roughness: 0.92 })
+      new THREE.CylinderGeometry(0.14, 0.22, 1.1, 20),
+      new THREE.MeshStandardMaterial({ color: 0x5c3720, roughness: 0.88 })
     );
-    trunk.position.y = 0.7;
+    trunk.position.y = 0.55;
     trunk.castShadow = true;
     trunk.receiveShadow = true;
     treeGroup.add(trunk);
@@ -590,7 +590,7 @@
       new THREE.MeshStandardMaterial({
         color: 0xffe066,
         emissive: 0xffc300,
-        emissiveIntensity: 1.6,
+        emissiveIntensity: 2.2,
         metalness: 0.7,
         roughness: 0.2
       })
@@ -598,7 +598,7 @@
     star.position.set(0, 6.25, 0);
     treeGroup.add(star);
 
-    const starLight = new THREE.PointLight(0xffe066, 2.0, 6);
+    const starLight = new THREE.PointLight(0xffe066, 2.8, 7);
     starLight.position.set(0, 6.25, 0);
     treeGroup.add(starLight);
 
@@ -696,6 +696,24 @@
       new THREE.PointsMaterial({ color: 0xffffff, size: 0.08, transparent: true, opacity: 0.85 })
     );
     scene.add(snowPoints);
+
+    // Polvo de estrellas dorado ascendente alrededor del árbol
+    const dustCount = 120;
+    const dustGeo = new THREE.BufferGeometry();
+    const dustPos = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = 1.6 + Math.random() * 1.4;
+      dustPos[i * 3] = Math.cos(a) * r;
+      dustPos[i * 3 + 1] = Math.random() * 6.2;
+      dustPos[i * 3 + 2] = Math.sin(a) * r;
+    }
+    dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+    const dustPoints = new THREE.Points(
+      dustGeo,
+      new THREE.PointsMaterial({ color: 0xffe082, size: 0.065, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    scene.add(dustPoints);
 
     // Reproductor de gaita integrado con Web Audio API (siempre funciona sin bloqueos de YouTube)
     let audioCtx = null;
@@ -797,6 +815,14 @@
         }
         snowGeo.attributes.position.needsUpdate = true;
       }
+
+      const dPos = dustGeo.attributes.position.array;
+      for (let i = 0; i < dustCount; i++) {
+        dPos[i * 3 + 1] += 0.012;
+        if (dPos[i * 3 + 1] > 6.4) dPos[i * 3 + 1] = 0.2;
+      }
+      dustGeo.attributes.position.needsUpdate = true;
+      dustPoints.rotation.y = elapsed * 0.25;
 
       controls.update();
       composer.render();
