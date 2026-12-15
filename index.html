@@ -274,9 +274,9 @@
     composer.addPass(new RenderPass(scene, camera));
     const bloomPass = new UnrealBloomPass(
       new THREE.Vector2(window.innerWidth, window.innerHeight),
-      0.42, // intensidad
-      0.65, // radio
-      0.78  // umbral
+      0.68, // intensidad más viva para luces prendidas
+      0.7,  // radio
+      0.72  // umbral
     );
     composer.addPass(bloomPass);
 
@@ -437,9 +437,9 @@
     ornamentMesh.instanceColor.needsUpdate = true;
     treeGroup.add(ornamentMesh);
 
-    // InstancedMesh para guirnalda LED (1 solo draw call)
-    const bulbCount = 100;
-    const bulbGeo = new THREE.SphereGeometry(0.052, 10, 10);
+    // InstancedMesh para guirnalda LED prendida (1 solo draw call)
+    const bulbCount = 110;
+    const bulbGeo = new THREE.SphereGeometry(0.072, 12, 12);
     const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const bulbMesh = new THREE.InstancedMesh(bulbGeo, bulbMat, bulbCount);
 
@@ -511,6 +511,81 @@
     const starLight = new THREE.PointLight(0xffe066, 2.0, 6);
     starLight.position.set(0, 6.25, 0);
     treeGroup.add(starLight);
+
+    // Santa Claus 3D junto al árbol
+    const santaGroup = new THREE.Group();
+    const redMat = new THREE.MeshStandardMaterial({ color: 0xc81d25, roughness: 0.65 });
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8f9fa, roughness: 0.85 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xffcdb2, roughness: 0.6 });
+    const blackMat = new THREE.MeshStandardMaterial({ color: 0x1b1b1e, roughness: 0.5 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.85, roughness: 0.2 });
+
+    // Botas
+    const bootGeo = new THREE.CylinderGeometry(0.11, 0.13, 0.25, 16);
+    const bootL = new THREE.Mesh(bootGeo, blackMat);
+    bootL.position.set(-0.18, 0.125, 0);
+    const bootR = new THREE.Mesh(bootGeo, blackMat);
+    bootR.position.set(0.18, 0.125, 0);
+    santaGroup.add(bootL, bootR);
+
+    // Cuerpo
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.45, 24, 24), redMat);
+    body.scale.set(1, 1.15, 0.95);
+    body.position.y = 0.68;
+    body.castShadow = true;
+    santaGroup.add(body);
+
+    // Cinturón y hebilla
+    const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.1, 24), blackMat);
+    belt.position.y = 0.62;
+    const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.06), goldMat);
+    buckle.position.set(0, 0.62, 0.43);
+    santaGroup.add(belt, buckle);
+
+    // Cabeza, barba y ojos
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 24, 24), skinMat);
+    head.position.y = 1.32;
+    head.castShadow = true;
+    santaGroup.add(head);
+
+    const beard = new THREE.Mesh(new THREE.SphereGeometry(0.25, 20, 20), whiteMat);
+    beard.scale.set(1, 1.1, 0.8);
+    beard.position.set(0, 1.16, 0.12);
+    santaGroup.add(beard);
+
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), redMat);
+    nose.position.set(0, 1.31, 0.27);
+    const eyeGeo = new THREE.SphereGeometry(0.03, 10, 10);
+    const eyeL = new THREE.Mesh(eyeGeo, blackMat);
+    eyeL.position.set(-0.09, 1.37, 0.24);
+    const eyeR = new THREE.Mesh(eyeGeo, blackMat);
+    eyeR.position.set(0.09, 1.37, 0.24);
+    santaGroup.add(nose, eyeL, eyeR);
+
+    // Gorro y pompón
+    const hatBrim = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.06, 12, 24), whiteMat);
+    hatBrim.rotation.x = Math.PI / 2;
+    hatBrim.position.y = 1.5;
+    const hatCone = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.5, 20), redMat);
+    hatCone.position.set(-0.05, 1.72, -0.02);
+    hatCone.rotation.z = 0.22;
+    const pom = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), whiteMat);
+    pom.position.set(-0.14, 1.96, -0.02);
+    santaGroup.add(hatBrim, hatCone, pom);
+
+    // Brazos
+    const armGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.45, 12);
+    const armL = new THREE.Mesh(armGeo, redMat);
+    armL.position.set(-0.46, 0.85, 0);
+    armL.rotation.z = 0.6;
+    const armR = new THREE.Mesh(armGeo, redMat);
+    armR.position.set(0.46, 0.95, 0.05);
+    armR.rotation.z = -1.1;
+    santaGroup.add(armL, armR);
+
+    santaGroup.position.set(2.65, 0, 1.1);
+    santaGroup.rotation.y = -0.35;
+    scene.add(santaGroup);
 
     // Nieve 3D
     const snowCount = 700;
