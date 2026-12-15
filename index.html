@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feliz Navidad y Próspero Año 2027</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 20%, #0f1f3a 0%, #060d1c 60%, #02050b 100%);
+      font-family: "Georgia", "Times New Roman", serif;
+      color: #fff;
+      user-select: none;
+    }
+
+    .header {
+      position: fixed;
+      top: clamp(14px, 3vh, 32px);
+      left: 0;
+      right: 0;
+      z-index: 10;
+      text-align: center;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+
+    .title {
+      font-size: clamp(1.5rem, 3.8vw, 3rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, #ffd875, #fff7db, #ffca57, #fff7db, #ffd875);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 4px 18px rgba(255, 208, 96, 0.38));
+      animation: shimmer 5s linear infinite;
+    }
+
+    .career-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 224, 130, 0.35);
+      backdrop-filter: blur(8px);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: clamp(0.75rem, 1.3vw, 0.92rem);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #ffe7a3;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: clamp(0.72rem, 1.2vw, 0.85rem);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 242, 205, 0.9);
+      transition: opacity 0.6s ease;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    .countdown {
+      position: fixed;
+      left: clamp(16px, 3.5vw, 42px);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(10, 18, 36, 0.55);
+      border: 1px solid rgba(255, 224, 130, 0.25);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(14px);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      pointer-events: none;
+    }
+
+    .countdown-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #ffd875;
+      text-align: center;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .time-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 7px 10px;
+      text-align: center;
+      min-width: 54px;
+    }
+
+    .time-val {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .time-unit {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(220, 235, 255, 0.7);
+    }
+
+    @media (max-width: 900px) {
+      .countdown {
+        left: 50%;
+        top: auto;
+        bottom: 72px;
+        transform: translateX(-50%);
+        padding: 10px 12px;
+      }
+
+      .time-box {
+        min-width: 48px;
+        padding: 6px 8px;
+      }
+
+      .time-val {
+        font-size: 1.05rem;
+      }
+
+      .controls {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        justify-content: center;
+        width: calc(100vw - 24px);
+        bottom: 14px;
+      }
+
+      .btn {
+        padding: 7px 11px;
+        font-size: 0.74rem;
+      }
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      max-width: calc(100vw - 36px);
+    }
+
+    .btn {
+      background: rgba(12, 22, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #eef4ff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: 0.8rem;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: background 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 224, 130, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .btn.active {
+      background: rgba(255, 214, 102, 0.2);
+      border-color: rgba(255, 214, 102, 0.65);
+      color: #ffe8a3;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1 class="title">Feliz Navidad y Próspero Año 2027</h1>
+    <p class="subtitle">Que la alegría, la UNIÓN y la esperanza iluminen tu hogar</p>
+  </header>
+
+  <aside class="countdown" id="countdown"></aside>
+
+  <div id="canvas-container"></div>
+  <div id="yt-container" style="position:fixed;bottom:64px;right:18px;z-index:10;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.5);display:none;"></div>
+
+  <div class="controls">
+    <button class="btn" id="toggleRotation">Pausar giro</button>
+    <button class="btn" id="toggleSnow">Nieve: ON</button>
+    <button class="btn" id="cyclePalette">Luces: Clásicas</button>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+    import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+    import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+    import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const container = document.getElementById("canvas-container");
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x050c1a, 0.028);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 4.1, 13.0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    container.appendChild(renderer.domElement);
+
+    // Entorno PBR para reflejos realistas en esferas y lazos metÃ¡licos
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.45;
+
+    // Post-procesado con Bloom sutil
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.42, // intensidad
+      0.65, // radio
+      0.78  // umbral
+    );
+    composer.addPass(bloomPass);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(0, 3.65, 0);
+    controls.minDistance = 5;
+    controls.maxDistance = 18;
+    controls.maxPolarAngle = Math.PI * 0.52;
+
+    // IluminaciÃ³n
+    scene.add(new THREE.AmbientLight(0x8aa4d6, 0.4));
+
+    const keyLight = new THREE.DirectionalLight(0xfff1d6, 1.8);
+    keyLight.position.set(6, 10, 7);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 28;
+    keyLight.shadow.camera.left = -6;
+    keyLight.shadow.camera.right = 6;
+    keyLight.shadow.camera.top = 8;
+    keyLight.shadow.camera.bottom = -2;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x4f86f7, 0.75);
+    rimLight.position.set(-6, 5, -6);
+    scene.add(rimLight);
+
+    // Suelo nevado
+    const ground = new THREE.Mesh(
+      new THREE.CircleGeometry(15, 64),
+      new THREE.MeshStandardMaterial({ color: 0xdce8f7, roughness: 0.82, metalness: 0.04 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const treeGroup = new THREE.Group();
+    scene.add(treeGroup);
+
+    // Falda del Ã¡rbol
+    const skirt = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.15, 1.3, 0.06, 40),
+      new THREE.MeshStandardMaterial({ color: 0x8b1e24, roughness: 0.9 })
+    );
+    skirt.position.y = 0.03;
+    skirt.receiveShadow = true;
+    treeGroup.add(skirt);
+
+    // Tronco
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28, 0.42, 1.4, 20),
+      new THREE.MeshStandardMaterial({ color: 0x4a2c18, roughness: 0.92 })
+    );
+    trunk.position.y = 0.7;
+    trunk.castShadow = true;
+    trunk.receiveShadow = true;
+    treeGroup.add(trunk);
+
+    // Núcleo interior oscuro para dar profundidad realista al pino
+    const core = new THREE.Mesh(
+      new THREE.ConeGeometry(1.55, 4.9, 16),
+      new THREE.MeshStandardMaterial({ color: 0x092412, roughness: 0.95 })
+    );
+    core.position.y = 3.35;
+    core.castShadow = true;
+    core.receiveShadow = true;
+    treeGroup.add(core);
+
+    // Follaje 3D realista con 900 ramas de pino en InstancedMesh
+    const branchCount = 2400;
+    const branchGeo = new THREE.ConeGeometry(0.055, 0.42, 5);
+    branchGeo.translate(0, 0.21, 0);
+    const branchMat = new THREE.MeshStandardMaterial({
+      roughness: 0.85,
+      metalness: 0.04
+    });
+    const branchMesh = new THREE.InstancedMesh(branchGeo, branchMat, branchCount);
+    branchMesh.castShadow = true;
+    branchMesh.receiveShadow = true;
+
+    const branchDummy = new THREE.Object3D();
+    const branchColor = new THREE.Color();
+
+    for (let i = 0; i < branchCount; i++) {
+      const t = i / branchCount;
+      const y = 0.95 + t * 4.9;
+      const maxR = 2.25 * (1 - t * 0.86);
+      const angle = i * 2.39996 + (Math.random() - 0.5) * 0.25;
+      const r = maxR * (0.35 + Math.random() * 0.65);
+
+      branchDummy.position.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
+      branchDummy.rotation.set(0, -angle + Math.PI / 2, -1.05 + t * 0.35 + (Math.random() - 0.5) * 0.2);
+      const scale = (1.15 - t * 0.65) * (0.8 + Math.random() * 0.4);
+      branchDummy.scale.set(scale, scale, scale);
+      branchDummy.updateMatrix();
+      branchMesh.setMatrixAt(i, branchDummy.matrix);
+
+      branchColor.setHSL(0.37 + (Math.random() - 0.5) * 0.03, 0.65, 0.12 + Math.random() * 0.09);
+      branchMesh.setColorAt(i, branchColor);
+    }
+    branchMesh.instanceMatrix.needsUpdate = true;
+    branchMesh.instanceColor.needsUpdate = true;
+    treeGroup.add(branchMesh);
+
+    // Regalos 3D en la base
+    function createGift(w, h, d, boxColor, ribbonColor, x, z, rotY) {
+      const gift = new THREE.Group();
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        new THREE.MeshStandardMaterial({ color: boxColor, roughness: 0.45, metalness: 0.1 })
+      );
+      box.castShadow = true;
+      box.receiveShadow = true;
+      gift.add(box);
+
+      const ribbonMat = new THREE.MeshStandardMaterial({ color: ribbonColor, roughness: 0.25, metalness: 0.65 });
+      const r1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, h + 0.02, d * 0.18), ribbonMat);
+      const r2 = new THREE.Mesh(new THREE.BoxGeometry(w * 0.18, h + 0.02, d + 0.02), ribbonMat);
+      gift.add(r1, r2);
+
+      gift.position.set(x, h / 2 + 0.04, z);
+      gift.rotation.y = rotY;
+      treeGroup.add(gift);
+    }
+
+    createGift(0.62, 0.48, 0.62, 0xc1121f, 0xffd166, 1.15, 0.75, 0.4);
+    createGift(0.5, 0.38, 0.5, 0x1d3557, 0xe0e6ed, -1.05, 0.85, -0.35);
+    createGift(0.45, 0.55, 0.45, 0x2a9d8f, 0xffd166, -0.55, -1.15, 0.7);
+    createGift(0.58, 0.35, 0.44, 0x7209b7, 0xf8f9fa, 0.85, -1.05, -0.6);
+
+    // InstancedMesh para esferas navideÃ±as (1 solo draw call)
+    const ornamentCount = 52;
+    const ornamentGeo = new THREE.SphereGeometry(0.115, 20, 20);
+    const ornamentMat = new THREE.MeshStandardMaterial({ metalness: 0.88, roughness: 0.14 });
+    const ornamentMesh = new THREE.InstancedMesh(ornamentGeo, ornamentMat, ornamentCount);
+    ornamentMesh.castShadow = true;
+
+    const ornamentColors = [0xd92638, 0xffc83d, 0x2ec4b6, 0xff7b00, 0xe0e6ed, 0xc9184a];
+    const dummy = new THREE.Object3D();
+    const colorHelper = new THREE.Color();
+
+    for (let i = 0; i < ornamentCount; i++) {
+      const t = i / ornamentCount;
+      const y = 1.15 + t * 4.55;
+      const maxR = 2.2 * (1 - t * 0.82);
+      const angle = i * 2.39996;
+      const r = maxR * (0.86 + Math.random() * 0.1);
+
+      dummy.position.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
+      dummy.updateMatrix();
+      ornamentMesh.setMatrixAt(i, dummy.matrix);
+      ornamentMesh.setColorAt(i, colorHelper.setHex(ornamentColors[i % ornamentColors.length]));
+    }
+    ornamentMesh.instanceMatrix.needsUpdate = true;
+    ornamentMesh.instanceColor.needsUpdate = true;
+    treeGroup.add(ornamentMesh);
+
+    // InstancedMesh para guirnalda LED (1 solo draw call)
+    const bulbCount = 100;
+    const bulbGeo = new THREE.SphereGeometry(0.052, 10, 10);
+    const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const bulbMesh = new THREE.InstancedMesh(bulbGeo, bulbMat, bulbCount);
+
+    const palettes = [
+      { name: "Clásicas", colors: [0xffe082, 0xff595e, 0x64dfdf, 0xffca3a] },
+      { name: "Doradas", colors: [0xfff3b0, 0xffd166, 0xffb703, 0xffe599] },
+      { name: "Sistemas & Salud", colors: [0x00bbf9, 0x00f5d4, 0xffffff, 0x4cc9f0] }
+    ];
+    let paletteIndex = 0;
+
+    for (let i = 0; i < bulbCount; i++) {
+      const t = i / bulbCount;
+      const y = 1.0 + t * 4.8;
+      const r = 2.28 * (1 - t * 0.84);
+      const angle = t * Math.PI * 12;
+
+      dummy.position.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
+      dummy.updateMatrix();
+      bulbMesh.setMatrixAt(i, dummy.matrix);
+    }
+    bulbMesh.instanceMatrix.needsUpdate = true;
+    treeGroup.add(bulbMesh);
+
+    function applyBulbPalette() {
+      const cols = palettes[paletteIndex].colors;
+      for (let i = 0; i < bulbCount; i++) {
+        bulbMesh.setColorAt(i, colorHelper.setHex(cols[i % cols.length]));
+      }
+      bulbMesh.instanceColor.needsUpdate = true;
+    }
+    applyBulbPalette();
+
+    const treeGlow = new THREE.PointLight(0xffcf70, 2.2, 9);
+    treeGlow.position.set(0, 3.0, 0);
+    treeGroup.add(treeGlow);
+
+    // Estrella 3D
+    const starShape = new THREE.Shape();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? 0.42 : 0.18;
+      const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+      if (i === 0) starShape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else starShape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    starShape.closePath();
+
+    const starGeo = new THREE.ExtrudeGeometry(starShape, {
+      depth: 0.1,
+      bevelEnabled: true,
+      bevelThickness: 0.03,
+      bevelSize: 0.03,
+      bevelSegments: 3
+    });
+    starGeo.center();
+
+    const star = new THREE.Mesh(
+      starGeo,
+      new THREE.MeshStandardMaterial({
+        color: 0xffe066,
+        emissive: 0xffc300,
+        emissiveIntensity: 1.6,
+        metalness: 0.7,
+        roughness: 0.2
+      })
+    );
+    star.position.set(0, 6.25, 0);
+    treeGroup.add(star);
+
+    const starLight = new THREE.PointLight(0xffe066, 2.0, 6);
+    starLight.position.set(0, 6.25, 0);
+    treeGroup.add(starLight);
+
+    // Nieve 3D
+    const snowCount = 700;
+    const snowGeo = new THREE.BufferGeometry();
+    const snowPositions = new Float32Array(snowCount * 3);
+    const snowSpeeds = new Float32Array(snowCount);
+
+    for (let i = 0; i < snowCount; i++) {
+      snowPositions[i * 3] = (Math.random() - 0.5) * 24;
+      snowPositions[i * 3 + 1] = Math.random() * 14;
+      snowPositions[i * 3 + 2] = (Math.random() - 0.5) * 24;
+      snowSpeeds[i] = 0.015 + Math.random() * 0.025;
+    }
+
+    snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPositions, 3));
+    const snowPoints = new THREE.Points(
+      snowGeo,
+      new THREE.PointsMaterial({ color: 0xffffff, size: 0.08, transparent: true, opacity: 0.85 })
+    );
+    scene.add(snowPoints);
+
+    // Reproductor de gaita integrado con Web Audio API (siempre funciona sin bloqueos de YouTube)
+    let audioCtx = null;
+    let audioPlaying = false;
+    let audioTimer = null;
+
+    function playNote(freq, duration = 0.25, type = "triangle", volume = 0.12) {
+      if (!audioCtx || !freq) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(volume, audioCtx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playMaraca() {
+      if (!audioCtx) return;
+      const bufferSize = audioCtx.sampleRate * 0.04;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "highpass";
+      filter.frequency.value = 5000;
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.04);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start();
+    }
+
+    function toggleAudio() {
+      const btn = document.getElementById("toggleAudio");
+      if (!audioPlaying) {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        audioPlaying = true;
+        btn.textContent = "Gaita: ON";
+        btn.classList.add("active");
+
+        const melody = [
+          392.00, 493.88, 587.33, 587.33, 523.25, 493.88,
+          440.00, 493.88, 523.25, 493.88, 440.00, 392.00,
+          392.00, 493.88, 587.33, 659.25, 587.33, 523.25,
+          493.88, 440.00, 392.00, 440.00, 392.00, 0
+        ];
+        const bass = [196.00, 0, 146.83, 0, 196.00, 0];
+        let step = 0;
+        playNote(melody[0]);
+        playMaraca();
+        audioTimer = setInterval(() => {
+          step = (step + 1) % melody.length;
+          playNote(melody[step]);
+          playNote(bass[step % bass.length], 0.35, "sine", 0.07);
+          playMaraca();
+        }, 250);
+      } else {
+        audioPlaying = false;
+        clearInterval(audioTimer);
+        btn.textContent = "Gaita: OFF";
+        btn.classList.remove("active");
+      }
+    }
+
+    let isRotating = !prefersReducedMotion;
+    let showSnow = true;
+    let isTabVisible = !document.hidden;
+    const clock = new THREE.Clock();
+
+    document.getElementById("toggleRotation").textContent = isRotating ? "Pausar giro" : "Reanudar giro";
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (!isTabVisible) return;
+
+      const elapsed = clock.getElapsedTime();
+
+      if (isRotating) {
+        treeGroup.rotation.y += 0.006;
+      }
+
+      star.rotation.y = elapsed * 0.8;
+      starLight.intensity = 1.9 + Math.sin(elapsed * 3) * 0.35;
+
+      if (showSnow) {
+        const pos = snowGeo.attributes.position.array;
+        for (let i = 0; i < snowCount; i++) {
+          pos[i * 3 + 1] -= snowSpeeds[i];
+          pos[i * 3] += Math.sin(elapsed + i) * 0.003;
+          if (pos[i * 3 + 1] < 0) pos[i * 3 + 1] = 14;
+        }
+        snowGeo.attributes.position.needsUpdate = true;
+      }
+
+      controls.update();
+      composer.render();
+    }
+
+    document.getElementById("toggleRotation").addEventListener("click", (e) => {
+      isRotating = !isRotating;
+      e.target.textContent = isRotating ? "Pausar giro" : "Reanudar giro";
+    });
+
+    document.getElementById("toggleSnow").addEventListener("click", (e) => {
+      showSnow = !showSnow;
+      snowPoints.visible = showSnow;
+      e.target.textContent = showSnow ? "Nieve: ON" : "Nieve: OFF";
+    });
+
+    document.getElementById("cyclePalette").addEventListener("click", (e) => {
+      paletteIndex = (paletteIndex + 1) % palettes.length;
+      applyBulbPalette();
+      e.target.textContent = `Luces: ${palettes[paletteIndex].name}`;
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      isTabVisible = !document.hidden;
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      composer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Cuenta regresiva hasta Año Nuevo 2027
+    const countdownEl = document.getElementById("countdown");
+    const targetDate = new Date("2027-01-01T00:00:00").getTime();
+
+    function updateCountdown() {
+      const diff = targetDate - Date.now();
+      if (diff <= 0) {
+        countdownEl.innerHTML = "Â¡Feliz Año Nuevo <span>2027</span>!";
+        return;
+      }
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+      const pad = (n) => String(n).padStart(2, "0");
+
+      countdownEl.innerHTML = `
+        <div class="countdown-label">Año Nuevo 2027</div>
+        <div class="countdown-grid">
+          <div class="time-box"><span class="time-val">${days}</span><span class="time-unit">DÃ­as</span></div>
+          <div class="time-box"><span class="time-val">${pad(hours)}</span><span class="time-unit">Horas</span></div>
+          <div class="time-box"><span class="time-val">${pad(mins)}</span><span class="time-unit">Min</span></div>
+          <div class="time-box"><span class="time-val">${pad(secs)}</span><span class="time-unit">Seg</span></div>
+        </div>
+      `;
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // Frases navideñas rotativas
+    const frases = [
+      "Que la alegría, la unión y la esperanza iluminen tu hogar",
+      "Brindemos por un 2027 lleno de salud, paz y nuevos sueños",
+      "La magia de la Navidad vive en cada abrazo compartido",
+      "Que cada luz de este árbol ilumine tu camino en el nuevo año",
+      "Paz, amor y prosperidad para ti y toda tu familia"
+    ];
+    let fraseIdx = 0;
+    const subtitleEl = document.querySelector(".subtitle");
+    setInterval(() => {
+      subtitleEl.style.opacity = "0";
+      setTimeout(() => {
+        fraseIdx = (fraseIdx + 1) % frases.length;
+        subtitleEl.textContent = frases[fraseIdx];
+        subtitleEl.style.opacity = "1";
+      }, 600);
+    }, 3000);
+
+    animate();
+  </script>
+</body>
+</html>
+
