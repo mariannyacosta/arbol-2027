@@ -365,9 +365,9 @@
     composer.addPass(new RenderPass(scene, camera));
     const bloomPass = new UnrealBloomPass(
       new THREE.Vector2(window.innerWidth, window.innerHeight),
-      0.68, // intensidad más viva para luces prendidas
-      0.7,  // radio
-      0.72  // umbral
+      0.45, // resplandor equilibrado solo para luces y estrella
+      0.65, // radio
+      0.85  // umbral alto para no quemar la nieve ni a Santa
     );
     composer.addPass(bloomPass);
 
@@ -398,10 +398,10 @@
     rimLight.position.set(-6, 5, -6);
     scene.add(rimLight);
 
-    // Suelo nevado
+    // Suelo nevado azul noche (sin quemar por el bloom)
     const ground = new THREE.Mesh(
       new THREE.CircleGeometry(15, 64),
-      new THREE.MeshStandardMaterial({ color: 0xdce8f7, roughness: 0.82, metalness: 0.04 })
+      new THREE.MeshStandardMaterial({ color: 0x7a94b8, roughness: 0.88, metalness: 0.04 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
